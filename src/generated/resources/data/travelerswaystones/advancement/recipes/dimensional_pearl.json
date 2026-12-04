@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "travelerswaystones:dimensional_pearl"
+        "recipes": "travelerswaystones:dimensional_pearl"
       }
     },
     "recipe_condition": {

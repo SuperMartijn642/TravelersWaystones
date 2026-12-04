@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "travelerswaystones:red_sandstone_waystone"
+        "recipes": "travelerswaystones:red_sandstone_waystone"
       }
     },
     "recipe_condition": {

@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "travelerswaystones:cobbled_deepslate_waystone"
+        "recipes": "travelerswaystones:cobbled_deepslate_waystone"
       }
     },
     "recipe_condition": {

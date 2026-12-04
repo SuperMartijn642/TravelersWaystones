@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "travelerswaystones:diorite_waystone"
+        "recipes": "travelerswaystones:diorite_waystone"
       }
     },
     "recipe_condition": {

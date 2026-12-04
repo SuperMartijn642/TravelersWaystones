@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "travelerswaystones:granite_waystone"
+        "recipes": "travelerswaystones:granite_waystone"
       }
     },
     "recipe_condition": {

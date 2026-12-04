@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "travelerswaystones:obsidian_waystone"
+        "recipes": "travelerswaystones:obsidian_waystone"
       }
     },
     "recipe_condition": {

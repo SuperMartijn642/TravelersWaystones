@@ -19,7 +19,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "travelerswaystones:crying_obsidian_waystone"
+        "recipes": "travelerswaystones:crying_obsidian_waystone"
       }
     },
     "recipe_condition": {
