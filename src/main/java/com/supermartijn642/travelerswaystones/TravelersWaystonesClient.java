@@ -1,5 +1,6 @@
 package com.supermartijn642.travelerswaystones;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.WidgetScreen;
@@ -24,7 +25,6 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.event.TickEvent;
 import org.jetbrains.annotations.Nullable;
-import org.lwjgl.glfw.GLFW;
 
 public class TravelersWaystonesClient {
 
@@ -41,7 +41,7 @@ public class TravelersWaystonesClient {
         });
 
         RegisterKeyMappingsEvent.BUS.addListener(e -> {
-            e.register(PENDANT_KEYBIND = new KeyMapping("travelerswaystones.keys.pendant", GLFW.GLFW_KEY_K, KeyMapping.Category.register(TravelersWaystones.identifier("keys"))));
+            e.register(PENDANT_KEYBIND = new KeyMapping("travelerswaystones.keys.pendant", InputConstants.KEY_K, KeyMapping.Category.register(TravelersWaystones.identifier("keys"))));
         });
         TickEvent.ClientTickEvent.Post.BUS.addListener(_ -> {
             if(PENDANT_KEYBIND.consumeClick()){

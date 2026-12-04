@@ -2,6 +2,7 @@ package com.supermartijn642.travelerswaystones.content.particle;
 
 import com.supermartijn642.core.ClientUtils;
 import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.ParticleRenderType;
 import net.minecraft.client.particle.SingleQuadParticle;
@@ -10,6 +11,7 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.util.Util;
 import org.joml.Quaternionf;
 
 public class ScanParticle extends SingleQuadParticle {
@@ -58,7 +60,8 @@ public class ScanParticle extends SingleQuadParticle {
     }
 
     private boolean isAreaVisible(){
-        return ClientUtils.getMinecraft().levelRenderer.isSectionCompiledAndVisible(BlockPos.containing(this.x, this.y, this.z));
+        Minecraft minecraft = ClientUtils.getMinecraft();
+        return minecraft.levelRenderer.isSectionCompiledAndVisible(BlockPos.containing(this.x, this.y, this.z), Util.toMillis(minecraft.options.chunkSectionFadeInTime().get()));
     }
 
     @Override

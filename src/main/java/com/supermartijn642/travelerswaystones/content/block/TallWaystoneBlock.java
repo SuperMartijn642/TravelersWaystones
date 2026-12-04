@@ -86,7 +86,7 @@ public class TallWaystoneBlock extends WaystoneBlock implements SimpleWaterlogge
     }
 
     public TallWaystoneBlock(BlockProperties properties){
-        super(properties.pushReaction(PushReaction.BLOCK));
+        super(properties.pushReaction(PushReaction.IMMOVEABLE));
         this.registerDefaultState(
             this.defaultBlockState()
                 .setValue(FLIPPED, false)
