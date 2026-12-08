@@ -17,6 +17,7 @@ import com.supermartijn642.travelerswaystones.content.screen.WaystoneTeleportScr
 import com.supermartijn642.travelerswaystones.content.screen.components.warning.DangerousWarningWidget;
 import com.supermartijn642.travelerswaystones.util.TwoBlockItemModel;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -26,7 +27,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
@@ -42,10 +43,10 @@ public class TravelersWaystonesClient {
         for(WaystoneMaterial material : WaystoneMaterial.values())
             handler.registerBlockStateModelOverwrite(material::block, WaystoneBlockStateModel::new);
         handler.registerItemModelType("two_block", TwoBlockItemModel.CODEC);
-        eventBus.addListener((Consumer<RegisterParticleProvidersEvent>)e -> {
-            e.registerSpriteSet(TravelersWaystones.discoverParticle, ScanParticleProvider::new);
-            e.registerSpriteSet(TravelersWaystones.teleportParticle, ScanParticleProvider::new);
-        });
+        DeferredClientRegister.ParticleProviders particleProviders = new DeferredClientRegister.ParticleProviders(TravelersWaystones.MODID);
+        particleProviders.register("discover", () -> ParticleResources.instantiateSpriteParticleRegistration(TravelersWaystones.discoverParticle, ScanParticleProvider::new));
+        particleProviders.register("teleport", () -> ParticleResources.instantiateSpriteParticleRegistration(TravelersWaystones.teleportParticle, ScanParticleProvider::new));
+        particleProviders.register(eventBus);
 
         eventBus.addListener((Consumer<RegisterKeyMappingsEvent>)e -> {
             KeyMapping.Category category = new KeyMapping.Category(TravelersWaystones.identifier("keys"));
