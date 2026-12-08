@@ -4,23 +4,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.supermartijn642.core.ClientUtils;
 import com.supermartijn642.core.TextComponents;
 import com.supermartijn642.core.gui.GuiGraphicsHelper;
+import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.travelerswaystones.TravelersWaystones;
 import com.supermartijn642.travelerswaystones.api.targets.WaystoneTarget;
 import com.supermartijn642.travelerswaystones.content.packets.MoveWaystonePacket;
 import com.supermartijn642.travelerswaystones.extension.TravelersWaystonesRenderType;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Options;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
+import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.renderer.pipeline.variant.ItemRenderPipelineVariant;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -28,15 +27,12 @@ import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 
 import java.util.ArrayList;
@@ -45,15 +41,13 @@ import java.util.Map;
 
 public class WaystoneMovingHandlerClient {
 
-    private static final Matrix4fc IDENTITY_MATRIX = new Matrix4f().identity();
     /**
      * Copy of {@link Sheets#translucentBlockItemSheet()}
      */
     private static final RenderType VALID_RENDER_TYPE = RenderType.create(
         "travelerswaystones_valid_placement",
-        RenderSetup.builder(RenderPipelines.ITEM_TRANSLUCENT)
+        RenderSetup.builder(stage -> RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT, stage)))
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-            .setOitPipelines(RenderPipelines.OIT_ITEM)
             .useLightmap()
             .useOverlay()
             .affectsCrumbling()
@@ -66,9 +60,8 @@ public class WaystoneMovingHandlerClient {
      */
     private static final RenderType INVALID_RENDER_TYPE = RenderType.create(
         "travelerswaystones_invalid_placement",
-        RenderSetup.builder(RenderPipelines.ITEM_TRANSLUCENT)
+        RenderSetup.builder(stage -> RenderPipelines.item(new RenderPipelines.ItemParameters(ItemRenderPipelineVariant.TRANSLUCENT, stage)))
             .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
-            .setOitPipelines(RenderPipelines.OIT_ITEM)
             .useLightmap()
             .useOverlay()
             .affectsCrumbling()
@@ -83,7 +76,6 @@ public class WaystoneMovingHandlerClient {
     }
 
     private static final RenderState RENDER_STATE = new RenderState();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.createThreadLocalInstance();
     private static final PoseStack POSE_STACK = new PoseStack();
     private static WaystoneTarget movingTarget;
 
@@ -192,13 +184,7 @@ public class WaystoneMovingHandlerClient {
             BlockStateModel model = blockStateModels.get(state);
             BlockModelRenderState blockRenderState = RENDER_STATE.blockRenderStates.get(index);
             blockRenderState.clear();
-            QuadEmitter emitter = blockRenderState.setupMesh(IDENTITY_MATRIX, true);
-            long seed = state.getSeed(pos);
-            RANDOM_SOURCE.setSeed(seed);
-            model.emitQuads(emitter, level, pos, state, RANDOM_SOURCE, _ -> false);
-            IntList tintLayers = blockRenderState.tintLayers();
-            for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(state))
-                tintLayers.add(tintSource.colorInWorld(state, level, pos));
+            RenderUtils.setupBlockModel(blockRenderState, model, level, pos, state, state.getSeed(pos));
             blockRenderState.renderType = isValid ? VALID_RENDER_TYPE : INVALID_RENDER_TYPE;
             index++;
         }
