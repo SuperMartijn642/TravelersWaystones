@@ -17,13 +17,17 @@ import com.supermartijn642.travelerswaystones.content.screen.WaystoneTeleportScr
 import com.supermartijn642.travelerswaystones.content.screen.components.warning.DangerousWarningWidget;
 import com.supermartijn642.travelerswaystones.util.TwoBlockItemModel;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.WritableRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
-import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Nullable;
 
 public class TravelersWaystonesClient {
@@ -35,10 +39,8 @@ public class TravelersWaystonesClient {
         for(WaystoneMaterial material : WaystoneMaterial.values())
             handler.registerBlockStateModelOverwrite(material::block, WaystoneBlockStateModel::new);
         handler.registerItemModelType("two_block", TwoBlockItemModel.CODEC);
-        RegisterParticleProvidersEvent.BUS.addListener(e -> {
-            e.registerSpriteSet(TravelersWaystones.discoverParticle, ScanParticleProvider::new);
-            e.registerSpriteSet(TravelersWaystones.teleportParticle, ScanParticleProvider::new);
-        });
+        // Client registries are only writable during their RegisterEvent
+        RegisterEvent.getBus(FMLJavaModLoadingContext.get().getModBusGroup()).addListener(TravelersWaystonesClient::onRegister);
 
         RegisterKeyMappingsEvent.BUS.addListener(e -> {
             e.register(PENDANT_KEYBIND = new KeyMapping("travelerswaystones.keys.pendant", InputConstants.KEY_K, KeyMapping.Category.register(TravelersWaystones.identifier("keys"))));
@@ -59,6 +61,13 @@ public class TravelersWaystonesClient {
                     openTeleportScreen(null, null, false);
             }
         });
+    }
+
+    private static void onRegister(RegisterEvent e){
+        if(e.getRegistryKey().equals(BuiltInClientRegistries.PARTICLE_PROVIDER.key())){
+            ParticleResources.register((WritableRegistry)BuiltInClientRegistries.PARTICLE_PROVIDER, TravelersWaystones.discoverParticle, ScanParticleProvider::new);
+            ParticleResources.register((WritableRegistry)BuiltInClientRegistries.PARTICLE_PROVIDER, TravelersWaystones.teleportParticle, ScanParticleProvider::new);
+        }
     }
 
     public static void openClaimScreen(BlockPos pos, boolean isNewlyPlaced, @Nullable Component nameSuggestion){

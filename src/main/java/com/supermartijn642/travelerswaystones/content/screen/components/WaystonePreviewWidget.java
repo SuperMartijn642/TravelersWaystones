@@ -9,28 +9,21 @@ import com.supermartijn642.core.gui.GuiGraphicsHelper;
 import com.supermartijn642.core.gui.widget.BaseWidget;
 import com.supermartijn642.core.gui.widget.Widget;
 import com.supermartijn642.core.gui.widget.WidgetRenderContext;
+import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.travelerswaystones.api.targets.personal.DiscoveredWaystoneTarget;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.minecraft.client.color.block.BlockTintSource;
 import net.minecraft.client.input.MouseButtonInfo;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
-import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.client.model.data.ModelData;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,9 +31,6 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class WaystonePreviewWidget extends BaseWidget {
-
-    private static final Matrix4fc IDENTITY = new Matrix4f().identity();
-    private static final RandomSource RANDOM_SOURCE = RandomSource.create();
 
     private final Supplier<DiscoveredWaystoneTarget> target;
     private final List<BlockPos.MutableBlockPos> blockPositions = new ArrayList<>();
@@ -146,15 +136,7 @@ public class WaystonePreviewWidget extends BaseWidget {
     }
 
     public static void updateBlockRenderState(BlockModelRenderState renderState, BlockState blockState, BlockPos pos){
-        long seed = blockState.getSeed(pos);
         BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(blockState);
-        RANDOM_SOURCE.setSeed(seed);
-        List<BlockStateModelPart> parts = renderState.setupModel(IDENTITY, model.hasMaterialFlag(BakedQuad.FLAG_TRANSLUCENT));
-        ModelData modelData = model.getModelData(BlockAndTintGetter.EMPTY, pos, blockState, ModelData.EMPTY);
-        RANDOM_SOURCE.setSeed(seed);
-        model.collectParts(RANDOM_SOURCE, parts, modelData);
-        IntList tints = renderState.tintLayers();
-        for(BlockTintSource tintSource : ClientUtils.getMinecraft().getBlockColors().getTintSources(blockState))
-            tints.add(tintSource.color(blockState));
+        RenderUtils.setupBlockModel(renderState, model, BlockAndTintGetter.EMPTY, pos, blockState, blockState.getSeed(pos));
     }
 }

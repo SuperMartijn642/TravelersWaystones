@@ -1,7 +1,6 @@
 package com.supermartijn642.travelerswaystones.mixin;
 
 import com.supermartijn642.travelerswaystones.content.moving.WaystoneMovingHandlerClient;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,7 +15,7 @@ public class HudMixin {
         method = "extractOverlayMessage",
         at = @At("HEAD")
     )
-    private void extractOverlayMessage(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void extractOverlayMessage(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         WaystoneMovingHandlerClient.extractOverlay(graphics);
     }
 }

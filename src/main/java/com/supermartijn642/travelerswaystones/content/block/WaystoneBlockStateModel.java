@@ -1,7 +1,6 @@
 package com.supermartijn642.travelerswaystones.content.block;
 
 import com.supermartijn642.core.ClientUtils;
-import com.supermartijn642.core.util.Pair;
 import com.supermartijn642.travelerswaystones.api.WaystoneType;
 import com.supermartijn642.travelerswaystones.content.targets.personal.PersonalWaystoneManagerImpl;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
@@ -15,9 +14,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.client.extensions.IForgeBlockStateModel;
-import net.minecraftforge.client.model.data.ModelData;
-import net.minecraftforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -43,43 +39,21 @@ public class WaystoneBlockStateModel implements BlockStateModel {
         return manager.isDiscoveredAt(dimension, type.getTargetPos(state, pos));
     }
 
-    private static final ModelProperty<Pair<BlockStateModel,ModelData>> PROPER_MODEL = new ModelProperty<>();
-
     private final BlockStateModel original;
 
     public WaystoneBlockStateModel(BlockStateModel original){
         this.original = original;
     }
 
-    @Override
-    public @NotNull ModelData getModelData(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, @NotNull ModelData entityData){
+    private <T> T forProperModel(BlockAndTintGetter level, BlockPos pos, BlockState state, BiFunction<BlockStateModel,BlockState,T> function){
         if(BYPASS.get() != null)
-            return ModelData.EMPTY;
+            return function.apply(this.original, state);
         if(state.getBlock() instanceof WaystoneBlock)
             state = state.setValue(WaystoneBlock.DISCOVERED, isDiscovered(level, pos, state));
         BlockStateModel model = ClientUtils.getMinecraft().getModelManager().getBlockStateModelSet().get(state);
         BYPASS.set(true);
         try{
-            return ModelData.builder()
-                .with(PROPER_MODEL, Pair.of(model, model.getModelData(level, pos, state, entityData)))
-                .build();
-        }finally{
-            BYPASS.remove();
-        }
-    }
-
-    private <T> T forProperModel(ModelData modelData, BiFunction<BlockStateModel,ModelData,T> function){
-        if(BYPASS.get() != null)
-            return function.apply(this.original, ModelData.EMPTY);
-        Pair<BlockStateModel,ModelData> properModel = modelData.get(PROPER_MODEL);
-        BlockStateModel model = this;
-        if(properModel != null){
-            model = properModel.left();
-            modelData = properModel.right();
-        }
-        BYPASS.set(true);
-        try{
-            return function.apply(model, modelData);
+            return function.apply(model, state);
         }finally{
             BYPASS.remove();
         }
@@ -91,11 +65,11 @@ public class WaystoneBlockStateModel implements BlockStateModel {
     }
 
     @Override
-    public void collectParts(RandomSource random, List<BlockStateModelPart> output, ModelData data){
+    public void collectParts(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state, RandomSource random, List<BlockStateModelPart> parts){
         this.forProperModel(
-            data,
-            (model, properData) -> {
-                model.collectParts(random, output, properData);
+            level, pos, state,
+            (model, properState) -> {
+                model.collectParts(level, pos, properState, random, parts);
                 return null;
             }
         );
@@ -117,10 +91,10 @@ public class WaystoneBlockStateModel implements BlockStateModel {
     }
 
     @Override
-    public Material.Baked particleMaterial(@NotNull ModelData data){
+    public Material.Baked particleMaterial(@NotNull BlockAndTintGetter level, @NotNull BlockPos pos, @NotNull BlockState state){
         return this.forProperModel(
-            data,
-            IForgeBlockStateModel::particleMaterial
+            level, pos, state,
+            (model, properState) -> model.particleMaterial(level, pos, properState)
         );
     }
 }
