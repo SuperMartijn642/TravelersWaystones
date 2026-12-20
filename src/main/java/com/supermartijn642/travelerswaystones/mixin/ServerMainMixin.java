@@ -14,8 +14,8 @@ public class ServerMainMixin {
     @Inject(
         method = "main",
         at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/server/notifications/NotificationManager;<init>()V"
+            value = "NEW",
+            target = "net/minecraft/server/notifications/NotificationManager"
         )
     )
     private static void freezeWaystoneRegistry(CallbackInfo ci){
