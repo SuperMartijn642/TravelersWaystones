@@ -10,12 +10,15 @@ import com.supermartijn642.core.gui.widget.Widget;
 import com.supermartijn642.core.gui.widget.WidgetRenderContext;
 import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.travelerswaystones.api.targets.personal.DiscoveredWaystoneTarget;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -134,6 +137,12 @@ public class WaystonePreviewWidget extends BaseWidget {
     }
 
     public static void renderBlock(PoseStack poseStack, MultiBufferSource bufferSource, BlockState state, BlockPos pos){
-        ClientUtils.getBlockRenderer().renderSingleBlock(state, poseStack, bufferSource, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        if(state.getRenderShape() != RenderShape.MODEL)
+            return;
+        // Use the culling render types, the others draw to the item entity target with Fabulous graphics
+        BakedModel model = ClientUtils.getBlockRenderer().getBlockModel(state);
+        int color = ClientUtils.getMinecraft().getBlockColors().getColor(state, null, null, 0);
+        float red = (color >> 16 & 255) / 255f, green = (color >> 8 & 255) / 255f, blue = (color & 255) / 255f;
+        ClientUtils.getBlockRenderer().getModelRenderer().renderModel(poseStack.last(), bufferSource.getBuffer(ItemBlockRenderTypes.getRenderType(state, true)), state, model, red, green, blue, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
     }
 }
