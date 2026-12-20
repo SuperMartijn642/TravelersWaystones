@@ -126,11 +126,14 @@ public class WaystoneMovingHandlerClient {
                 player.displayClientMessage(TextComponents.translation("travelerswaystones.moving.no_placement", WaystoneMovingHandler.MAX_DISTANCE).color(ChatFormatting.RED).get(), true);
                 return;
             }
-            if(WaystoneMovingHandler.isWithinMovingDistance(movingTarget, placement)){
+            if(!WaystoneMovingHandler.isWithinMovingDistance(movingTarget, placement))
+                player.displayClientMessage(TextComponents.translation("travelerswaystones.moving.too_far", WaystoneMovingHandler.MAX_DISTANCE).color(ChatFormatting.RED).get(), true);
+            else if(!WaystoneMovingHandler.isUnobstructed(player.level(), player, placement))
+                player.displayClientMessage(TextComponents.translation("travelerswaystones.moving.obstructed").color(ChatFormatting.RED).get(), true);
+            else{
                 TravelersWaystones.CHANNEL.sendToServer(new MoveWaystonePacket(movingTarget.pos(), hitResult));
                 stopMoving(null);
-            }else
-                player.displayClientMessage(TextComponents.translation("travelerswaystones.moving.too_far", WaystoneMovingHandler.MAX_DISTANCE).color(ChatFormatting.RED).get(), true);
+            }
         }
     }
 
