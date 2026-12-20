@@ -77,6 +77,7 @@
   "travelerswaystones.moving.hint": "%s to place - %s to cancel",
   "travelerswaystones.moving.no_placement": "Block cannot be placed here",
   "travelerswaystones.moving.too_far": "Waystone cannot be moved further than %s blocks",
+  "travelerswaystones.moving.obstructed": "Waystone cannot be moved into an entity",
   "travelerswaystones.moving.cancelled": "Cancelled moving waystone",
   "travelerswaystones.moving.failed": "Failed to move waystone for block '%s'",
   "travelerswaystones.moving.failed.reason": "Failed to move waystone for block '%s': %s",
