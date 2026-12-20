@@ -14,9 +14,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 import java.util.Map;
 
@@ -45,6 +48,10 @@ public class WaystoneMovingHandler {
         for(BlockPos pos : placement.keySet()){
             if(!player.mayInteract(level, pos))
                 return;
+        }
+        if(!isUnobstructed(level, player, placement)){
+            player.sendOverlayMessage(TextComponents.translation("travelerswaystones.moving.obstructed").color(ChatFormatting.RED).get());
+            return;
         }
         BlockPos oldPos = target.pos();
 
@@ -114,6 +121,15 @@ public class WaystoneMovingHandler {
             if(Math.abs(pos.getX() - target.pos().getX()) > MAX_DISTANCE
                 || Math.abs(pos.getY() - target.pos().getY()) > MAX_DISTANCE
                 || Math.abs(pos.getZ() - target.pos().getZ()) > MAX_DISTANCE)
+                return false;
+        }
+        return true;
+    }
+
+    static boolean isUnobstructed(Level level, Player player, Map<BlockPos,BlockState> placement){
+        CollisionContext context = CollisionContext.placementContext(player);
+        for(Map.Entry<BlockPos,BlockState> entry : placement.entrySet()){
+            if(!level.isUnobstructed(entry.getValue(), entry.getKey(), context))
                 return false;
         }
         return true;
