@@ -1,3 +1,7 @@
+### Traveler's Waystones 1.0.1
+- Waystones can no longer be moved into players or mobs
+- Fixed a crash when starting a dedicated server
+
 ## Update to Minecraft 26.4
 
 ## Update to Minecraft 26.3
