@@ -1,6 +1,7 @@
 package com.supermartijn642.travelerswaystones.content.block;
 
 import com.supermartijn642.core.ClientUtils;
+import com.supermartijn642.core.util.Pair;
 import com.supermartijn642.travelerswaystones.api.WaystoneType;
 import com.supermartijn642.travelerswaystones.content.targets.personal.PersonalWaystoneManagerImpl;
 import net.minecraft.client.renderer.RenderType;
@@ -21,10 +22,11 @@ import net.neoforged.neoforge.client.model.data.ModelProperty;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.BiFunction;
 
 public class WaystoneBlockStateModel extends BakedModelWrapper<BakedModel> {
 
-    private static final ModelProperty<BlockState> PROPER_STATE = new ModelProperty<>();
+    private static final ThreadLocal<Boolean> BYPASS = new ThreadLocal<>();
 
     public static boolean isDiscovered(BlockAndTintGetter level, BlockPos pos, BlockState state){
         WaystoneType type = WaystoneType.get(state.getBlock());
@@ -42,34 +44,59 @@ public class WaystoneBlockStateModel extends BakedModelWrapper<BakedModel> {
         return manager.isDiscoveredAt(dimension, type.getTargetPos(state, pos));
     }
 
+    private static final ModelProperty<Pair<BakedModel,ModelData>> PROPER_MODEL = new ModelProperty<>();
+
     public WaystoneBlockStateModel(BakedModel original){
         super(original);
     }
 
     @Override
     public ModelData getModelData(BlockAndTintGetter level, BlockPos pos, BlockState state, ModelData modelData){
+        if(BYPASS.get() != null)
+            return ModelData.EMPTY;
         if(state.getBlock() instanceof WaystoneBlock)
             state = state.setValue(WaystoneBlock.DISCOVERED, isDiscovered(level, pos, state));
-        return modelData.derive().with(PROPER_STATE, state).build();
+        BakedModel model = ClientUtils.getMinecraft().getModelManager().getBlockModelShaper().getBlockModel(state);
+        BYPASS.set(true);
+        try{
+            return ModelData.builder()
+                .with(PROPER_MODEL, Pair.of(model, model.getModelData(level, pos, state, modelData)))
+                .build();
+        }finally{
+            BYPASS.remove();
+        }
+    }
+
+    private <T> T forProperModel(ModelData modelData, BiFunction<BakedModel,ModelData,T> function){
+        if(BYPASS.get() != null)
+            return function.apply(this.originalModel, ModelData.EMPTY);
+        Pair<BakedModel,ModelData> properModel = modelData.get(PROPER_MODEL);
+        BakedModel model = this;
+        if(properModel != null){
+            model = properModel.left();
+            modelData = properModel.right();
+        }
+        BYPASS.set(true);
+        try{
+            return function.apply(model, modelData);
+        }finally{
+            BYPASS.remove();
+        }
     }
 
     @Override
     public List<BakedQuad> getQuads(@Nullable BlockState state, @Nullable Direction side, RandomSource random, ModelData data, @Nullable RenderType renderType){
-        BlockState properState = data.get(PROPER_STATE);
-        if(properState == null || properState == state)
-            return this.originalModel.getQuads(state, side, random, data, renderType);
-        BakedModel model = ClientUtils.getMinecraft().getModelManager().getBlockModelShaper().getBlockModel(properState);
-        return model.getQuads(properState, side, random, data, renderType);
+        return this.forProperModel(
+            data,
+            (model, properData) -> model.getQuads(state, side, random, properData, renderType)
+        );
     }
 
     @Override
     public TextureAtlasSprite getParticleIcon(ModelData data){
-        BlockState properState = data.get(PROPER_STATE);
-        if(properState == null)
-            return this.originalModel.getParticleIcon(data);
-        BakedModel model = ClientUtils.getMinecraft().getModelManager().getBlockModelShaper().getBlockModel(properState);
-        if(model instanceof WaystoneBlockStateModel waystoneModel)
-            return waystoneModel.originalModel.getParticleIcon(data);
-        return model.getParticleIcon(data);
+        return this.forProperModel(
+            data,
+            (model, properData) -> model.getParticleIcon(properData)
+        );
     }
 }
