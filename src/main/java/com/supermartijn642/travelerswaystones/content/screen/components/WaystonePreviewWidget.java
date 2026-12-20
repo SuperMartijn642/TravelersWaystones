@@ -12,14 +12,20 @@ import com.supermartijn642.core.render.RenderUtils;
 import com.supermartijn642.travelerswaystones.api.targets.personal.DiscoveredWaystoneTarget;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraftforge.client.RenderTypeHelper;
+import net.minecraftforge.client.model.data.ModelData;
 import org.joml.Quaternionf;
 
 import java.util.ArrayList;
@@ -28,6 +34,8 @@ import java.util.Map;
 import java.util.function.Supplier;
 
 public class WaystonePreviewWidget extends BaseWidget {
+
+    private static final RandomSource RANDOM_SOURCE = RandomSource.create();
 
     private final Supplier<DiscoveredWaystoneTarget> target;
     private final List<BlockPos.MutableBlockPos> blockPositions = new ArrayList<>();
@@ -134,6 +142,14 @@ public class WaystonePreviewWidget extends BaseWidget {
     }
 
     public static void renderBlock(PoseStack poseStack, MultiBufferSource bufferSource, BlockState state, BlockPos pos){
-        ClientUtils.getBlockRenderer().renderSingleBlock(state, poseStack, bufferSource, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
+        if(state.getRenderShape() != RenderShape.MODEL)
+            return;
+        // Use the culling render types, the others draw to the item entity target with Fabulous graphics
+        BakedModel model = ClientUtils.getBlockRenderer().getBlockModel(state);
+        int color = ClientUtils.getMinecraft().getBlockColors().getColor(state, null, null, 0);
+        float red = (color >> 16 & 255) / 255f, green = (color >> 8 & 255) / 255f, blue = (color & 255) / 255f;
+        RANDOM_SOURCE.setSeed(42);
+        for(RenderType renderType : model.getRenderTypes(state, RANDOM_SOURCE, ModelData.EMPTY))
+            ClientUtils.getBlockRenderer().getModelRenderer().renderModel(poseStack.last(), bufferSource.getBuffer(RenderTypeHelper.getEntityRenderType(renderType, true)), state, model, red, green, blue, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, renderType);
     }
 }
