@@ -90,6 +90,7 @@ public class TravelersWaystonesLanguageGenerator extends LanguageGenerator {
         this.translation("travelerswaystones.moving.hint", "%s to place - %s to cancel");
         this.translation("travelerswaystones.moving.no_placement", "Block cannot be placed here");
         this.translation("travelerswaystones.moving.too_far", "Waystone cannot be moved further than %s blocks");
+        this.translation("travelerswaystones.moving.obstructed", "Waystone cannot be moved into an entity");
         this.translation("travelerswaystones.moving.cancelled", "Cancelled moving waystone");
         this.translation("travelerswaystones.moving.failed", "Failed to move waystone for block '%s'");
         this.translation("travelerswaystones.moving.failed.reason", "Failed to move waystone for block '%s': %s");
