@@ -17,8 +17,10 @@ import com.supermartijn642.travelerswaystones.content.screen.WaystoneTeleportScr
 import com.supermartijn642.travelerswaystones.content.screen.components.warning.DangerousWarningWidget;
 import com.supermartijn642.travelerswaystones.util.TwoBlockItemModel;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.particle.ParticleResources;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -27,8 +29,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
@@ -43,11 +45,13 @@ public class TravelersWaystonesClient {
         for(WaystoneMaterial material : WaystoneMaterial.values())
             handler.registerBlockStateModelOverwrite(material::block, WaystoneBlockStateModel::new);
         handler.registerItemModelType("two_block", TwoBlockItemModel.CODEC);
-        DeferredClientRegister.ParticleProviders particleProviders = new DeferredClientRegister.ParticleProviders(TravelersWaystones.MODID);
-        particleProviders.register("discover", () -> ParticleResources.instantiateSpriteParticleRegistration(TravelersWaystones.discoverParticle, ScanParticleProvider::new));
-        particleProviders.register("teleport", () -> ParticleResources.instantiateSpriteParticleRegistration(TravelersWaystones.teleportParticle, ScanParticleProvider::new));
-        particleProviders.register(eventBus);
 
+        eventBus.addListener((Consumer<RegisterEvent>)e -> {
+            if(e.getRegistryKey().equals(BuiltInClientRegistries.PARTICLE_PROVIDER.key())){
+                Registry.register(BuiltInClientRegistries.PARTICLE_PROVIDER, TravelersWaystones.identifier("discover"), ParticleResources.instantiateSpriteParticleRegistration(TravelersWaystones.discoverParticle, ScanParticleProvider::new));
+                Registry.register(BuiltInClientRegistries.PARTICLE_PROVIDER, TravelersWaystones.identifier("teleport"), ParticleResources.instantiateSpriteParticleRegistration(TravelersWaystones.teleportParticle, ScanParticleProvider::new));
+            }
+        });
         eventBus.addListener((Consumer<RegisterKeyMappingsEvent>)e -> {
             KeyMapping.Category category = new KeyMapping.Category(TravelersWaystones.identifier("keys"));
             e.registerCategory(category);
