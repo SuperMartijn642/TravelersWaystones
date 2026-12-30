@@ -2,10 +2,6 @@
   "sources": [
     {
       "type": "minecraft:single",
-      "resource": "travelerswaystones:item/warp_pendant"
-    },
-    {
-      "type": "minecraft:single",
       "resource": "travelerswaystones:block/stone_waystone_bottom"
     },
     {
@@ -27,10 +23,6 @@
     {
       "type": "minecraft:single",
       "resource": "travelerswaystones:block/end_stone_waystone_bottom"
-    },
-    {
-      "type": "minecraft:single",
-      "resource": "travelerswaystones:item/dimensional_pearl"
     },
     {
       "type": "minecraft:single",
