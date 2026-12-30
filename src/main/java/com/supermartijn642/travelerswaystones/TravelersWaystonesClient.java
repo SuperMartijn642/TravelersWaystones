@@ -34,13 +34,13 @@ public class TravelersWaystonesClient {
 
     public static KeyMapping PENDANT_KEYBIND;
 
-    public static void init(){
+    public static void init(FMLJavaModLoadingContext context){
         ClientRegistrationHandler handler = ClientRegistrationHandler.get(TravelersWaystones.MODID);
         for(WaystoneMaterial material : WaystoneMaterial.values())
             handler.registerBlockStateModelOverwrite(material::block, WaystoneBlockStateModel::new);
         handler.registerItemModelType("two_block", TwoBlockItemModel.CODEC);
         // Client registries are only writable during their RegisterEvent
-        RegisterEvent.getBus(FMLJavaModLoadingContext.get().getModBusGroup()).addListener(TravelersWaystonesClient::onRegister);
+        RegisterEvent.getBus(context.getModBusGroup()).addListener(TravelersWaystonesClient::onRegister);
 
         RegisterKeyMappingsEvent.BUS.addListener(e -> {
             e.register(PENDANT_KEYBIND = new KeyMapping("travelerswaystones.keys.pendant", InputConstants.KEY_K, KeyMapping.Category.register(TravelersWaystones.identifier("keys"))));
