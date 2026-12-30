@@ -1,3 +1,6 @@
+### Traveler's Waystones 1.0.1.1
+- Fixed crash on startup with Forge 67.0.6 and newer
+
 ### Traveler's Waystones 1.0.1
 - Waystones can no longer be moved into players or mobs
 - Fixed a crash when starting a dedicated server
